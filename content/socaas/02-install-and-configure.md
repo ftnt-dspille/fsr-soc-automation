@@ -11,7 +11,8 @@ Get the connector package (`fortinet-socaas-<version>.tgz`) from the
 [connector's GitHub repository](https://github.com/ftnt-dspille/connector-fortinet-socaas)
 — either download a published package or build it from a clone with
 `make pack`. It is also listed on the
-[SOAR shelf](https://soarshelf.pages.dev), which serves a ready-to-import copy.
+[SOAR shelf](https://soarshelf.pages.dev/items/fortinet-fortiguard-socaas),
+which serves a ready-to-import copy.
 
 Import it through **Content Hub > Custom Connectors**, or install it with the
 `fortisoar` CLI. After the install, the connector shows up in Content Hub with
