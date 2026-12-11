@@ -29,10 +29,16 @@ FortiDLP console before you run the playbook.
 
 ![The Generative AI upload policy group with its GenAI policy](images/03a-dlp-policy-group.png?height=500px)
 
+![The GenAI policy with Prohibit selected and all user account types](images/03c-dlp-genai-policy-settings.png?height=500px)
+
 ## 2. Create the label
 
 Create a label named `shadow-ai-blocked` in the FortiDLP console. Copy the label's
 ID from its details. You enter that ID in the playbook in the next chapter page.
+
+In the console the label is under **Admin settings > Entity labels**.
+
+![The shadow-ai-blocked label under Admin settings, Entity labels](images/03d-dlp-entity-labels.png?height=450px)
 
 ## 3. Create the block group
 
