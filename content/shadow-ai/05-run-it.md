@@ -36,6 +36,8 @@ the description above it. Then choose one option:
 * **Reject (allowed use)** closes the run and adds a comment that records the
   decision. Nothing changes on the endpoint.
 
+![The approval prompt, with the Approve block and Reject (allowed use) options](images/05d-approval-prompt.png?height=400px)
+
 ![The finished run: the rejected approval takes the allowed-use path to Done](images/05c-run-view.png?height=600px)
 
 ## 3. See the block on the endpoint
