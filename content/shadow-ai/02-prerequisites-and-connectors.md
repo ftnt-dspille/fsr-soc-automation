@@ -46,12 +46,16 @@ tar --exclude=__pycache__ --exclude=images -czf fortinet-fortindr-cloudv2-1.2.9.
 5. Save, then run the health check. A working configuration reports
    **Available**.
 
+![The FortiNDR Cloud v2 configuration with the cloud region, the account UUID and the API token set](images/02d-fortindr-cloud-config.png?height=600px)
+
 ## 2. Install the FortiDLP connector
 
 The FortiDLP connector is in Content Hub.
 
 1. In **Content Hub**, search for `Fortinet FortiDLP`, select version **1.1.0**
    and install it.
+
+![The installed Fortinet FortiDLP connector in Content Hub, version 1.1.0](images/02c-contenthub-fortidlp.png?height=600px)
 2. Open the connector, stay on the **Configurations** tab and click
    **Add New Configuration**. Set the **Configuration Name** to
    `FortiDLP default`. The playbook looks up this exact name.
@@ -70,6 +74,8 @@ The FortiDLP connector is in Content Hub.
    role covers every operation in this chapter.
 5. Save, then run the health check. It reads the FortiDLP version with the token,
    and the configuration reports the check as successful.
+
+![The FortiDLP default configuration with the server URL, the access token and the health check status](images/02e-fortidlp-config.png?height=600px)
 
 {{% notice note %}}
 The tokens are secrets. The connectors store them as password fields, so the

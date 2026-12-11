@@ -36,6 +36,8 @@ the description above it. Then choose one option:
 * **Reject (allowed use)** closes the run and adds a comment that records the
   decision. Nothing changes on the endpoint.
 
+![The finished run: the rejected approval takes the allowed-use path to Done](images/05c-run-view.png?height=600px)
+
 ## 3. See the block on the endpoint
 
 The FortiDLP agent on the endpoint picks up the label on its next policy refresh,
