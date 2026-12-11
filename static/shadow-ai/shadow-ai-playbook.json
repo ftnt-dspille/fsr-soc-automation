@@ -1,0 +1,797 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [
+    "Approval",
+    "FortiDLP",
+    "FortiNDR",
+    "ShadowAI"
+  ],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Use Case - FortiNDR Cloud v2 - Shadow AI",
+      "description": "",
+      "visible": true,
+      "image": null,
+      "uuid": "62397366-1df1-54db-9eee-bc36c7139b04",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "FortiNDR Cloud > Shadow AI: NDR + DLP",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [
+            "FortiNDR",
+            "FortiDLP",
+            "ShadowAI",
+            "Approval"
+          ],
+          "description": "",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1797009289,
+          "collection": "/api/3/workflow_collections/62397366-1df1-54db-9eee-bc36c7139b04",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/200a394e-2c61-523d-a508-1e925b56062e",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "resource": "alerts",
+                "resources": [
+                  "alerts"
+                ],
+                "step_variables": {
+                  "input": {
+                    "records": [
+                      "{{vars.input.records[0]}}"
+                    ]
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "__triggerLimit": true,
+                "fieldbasedtrigger": {
+                  "sort": [],
+                  "limit": 30,
+                  "logic": "AND",
+                  "filters": []
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/ea155646-3821-4542-9702-b246da430a8d",
+              "group": null,
+              "uuid": "200a394e-2c61-523d-a508-1e925b56062e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Context",
+              "description": null,
+              "arguments": {
+                "device_ip": "{{ vars.input.records[0].sourceIp or '' }}",
+                "alert_name": "{{ vars.input.records[0].name }}",
+                "hostname": "{{ vars.input.records[0].hostName or '' }}",
+                "username": "{{ vars.input.records[0].userName or '' }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "294e6980-54fd-5e56-8d99-b625ce7ecd79"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Have Device IP",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Alert has a device IP",
+                    "condition": "{{ vars.device_ip != '' }}",
+                    "step_iri": "/api/3/workflow_steps/26bc88a4-a772-5141-84e6-e61ad94d6fba",
+                    "step_name": "Find AI Hits"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+                    "step_name": "Done"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "e99fffd7-5dcd-5537-b077-3b55b3092672"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find AI Hits",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortindr-cloudv2",
+                "operation": "find_ai_service_hits",
+                "config": "dc381e22-58f0-44eb-9efe-3cb6b7940167",
+                "params": {
+                  "device_ip": "{{ vars.device_ip }}"
+                },
+                "version": "1.2.9",
+                "name": "Fortinet FortiNDR Cloud v2",
+                "operationTitle": "Find AI Service Hits (Shadow AI)",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "26bc88a4-a772-5141-84e6-e61ad94d6fba"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is AI Hit",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "The device raised an AI-service detection",
+                    "condition": "{{ vars.steps.Find_AI_Hits.data.hit_count > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/7a29ac5f-225c-5dda-9e0e-07a6c1962ec5",
+                    "step_name": "Have User"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/205173fb-b038-5767-a83e-32dab5fc558e",
+                    "step_name": "Not AI"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "ff46cea0-c91d-5070-b945-5fbb8aae2105"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Not AI",
+              "description": null,
+              "arguments": {
+                "note": "No AI-service detection for this device.",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Shadow AI check: no AI-service detection for {{ vars.device_ip }}. No action.</p>",
+                  "records": ""
+                }
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "205173fb-b038-5767-a83e-32dab5fc558e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Have User",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "The alert names a user",
+                    "condition": "{{ vars.steps.Find_AI_Hits.data.username != '' }}",
+                    "step_iri": "/api/3/workflow_steps/d343b1a6-a1ef-599b-9271-0f45ba0b2ed0",
+                    "step_name": "Resolve User"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/e277f06b-5f8f-538a-833a-59e9b94e138f",
+                    "step_name": "Resolve Device"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "7a29ac5f-225c-5dda-9e0e-07a6c1962ec5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve User",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortidlp",
+                "operation": "get_users_list",
+                "config": "d221143d-66bb-47a1-b6f7-364aee1e52cf",
+                "params": {
+                  "filter": "name={{ vars.steps.Find_AI_Hits.data.username }}"
+                },
+                "version": "1.1.0",
+                "name": "Fortinet FortiDLP",
+                "operationTitle": "Get Users List",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "d343b1a6-a1ef-599b-9271-0f45ba0b2ed0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve Device",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortidlp",
+                "operation": "get_agents_list",
+                "config": "d221143d-66bb-47a1-b6f7-364aee1e52cf",
+                "params": {
+                  "filter": "hostname={{ vars.steps.Find_AI_Hits.data.hostname or vars.hostname }}"
+                },
+                "version": "1.1.0",
+                "name": "Fortinet FortiDLP",
+                "operationTitle": "Get Agents List",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "e277f06b-5f8f-538a-833a-59e9b94e138f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Exposure",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortidlp",
+                "operation": "get_incidents_list",
+                "config": "d221143d-66bb-47a1-b6f7-364aee1e52cf",
+                "params": {
+                  "filter": "name={{ vars.steps.Find_AI_Hits.data.username }}",
+                  "include_users": true
+                },
+                "version": "1.1.0",
+                "name": "Fortinet FortiDLP",
+                "operationTitle": "Get Incidents List",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "8168d99a-714c-538a-b013-1ab404adffca"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Exposure Confirmed",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "FortiDLP has an incident for this user",
+                    "condition": "{{ vars.steps.Find_Exposure.data.incidents | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/4aef0783-e308-54f4-a77a-903df519850c",
+                    "step_name": "Enrich Alert"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/51dda158-5c64-52a6-a168-132406098954",
+                    "step_name": "AI Use Only"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "7ff17813-30e9-512e-a869-d2e540d65aa2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "AI Use Only",
+              "description": null,
+              "arguments": {
+                "note": "AI use without a FortiDLP incident.",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Shadow AI (low): AI-service use on {{ vars.device_ip }} ({{ vars.steps.Find_AI_Hits.data.domains_seen | join(', ') or 'rule match' }}). FortiDLP has no incident for this user.</p>",
+                  "records": ""
+                }
+              },
+              "status": null,
+              "top": "1420",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "51dda158-5c64-52a6-a168-132406098954"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Enrich Alert",
+              "description": null,
+              "arguments": {
+                "note": "Evidence attached for analyst approval.",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Shadow AI evidence. NDR: {{ vars.steps.Find_AI_Hits.data.hit_count }} AI-service detection(s), domains {{ vars.steps.Find_AI_Hits.data.domains_seen | join(', ') or 'by rule name' }}. DLP: {{ vars.steps.Find_Exposure.data.incidents | length }} FortiDLP incident(s) for this user.</p>",
+                  "records": ""
+                }
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "4aef0783-e308-54f4-a77a-903df519850c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Analyst Approval",
+              "description": "FortiNDR saw AI-service use from {{ vars.device_ip }} and FortiDLP has an incident for this user. Approve to block the app on the device. Reject to close it as allowed use.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Block this AI app for the user?",
+                    "description": "FortiNDR saw AI-service use from {{ vars.device_ip }} and FortiDLP has an incident for this user. Approve to block the app on the device. Reject to close it as allowed use.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve block",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/1717c8ba-7fb9-57a8-b9ca-d4f8b2a06565"
+                    },
+                    {
+                      "option": "Reject (allowed use)",
+                      "step_iri": "/api/3/workflow_steps/380454e6-ccf0-5bf5-8272-c401df0d3a2f"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "9d52da11-7b5f-5f95-9f81-bc3de066e79f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Block AI App",
+              "description": null,
+              "arguments": {
+                "connector": "fortinet-fortidlp",
+                "operation": "add_labels_to_agents",
+                "config": "d221143d-66bb-47a1-b6f7-364aee1e52cf",
+                "params": {
+                  "filter": "hostname={{ vars.hostname }}",
+                  "labels": "<shadow-ai-blocked-label-id>"
+                },
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Blocked GenAI prompts with sensitive content on {{ vars.device_ip }}: FortiDLP agent label shadow-ai-blocked added (policy group Shadow AI - Block).</p>",
+                  "records": ""
+                },
+                "version": "1.1.0",
+                "name": "Fortinet FortiDLP",
+                "operationTitle": "Add Labels to Agents",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1717c8ba-7fb9-57a8-b9ca-d4f8b2a06565"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Notify User",
+              "description": null,
+              "arguments": {
+                "note": "The user notice is this comment; the analyst follows up with the user.",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Shadow AI: the app is blocked for the user on {{ vars.device_ip }}. The user is not messaged automatically; the analyst tells them and points them to approved AI tools.</p>",
+                  "records": ""
+                }
+              },
+              "status": null,
+              "top": "1810",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "eab3186e-0e5a-510a-a958-6ebd0dba4d4c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Revert Note",
+              "description": "To unblock, remove the shadow-ai-blocked label from the endpoint in the FortiDLP console, then select Reverted.",
+              "arguments": {
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Unblock later: remove the label",
+                    "description": "To unblock, remove the shadow-ai-blocked label from the endpoint in the FortiDLP console, then select Reverted.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Reverted",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "external_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1940",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "3dad3173-2353-558b-9170-53bec7c7a08e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Allowed Use",
+              "description": null,
+              "arguments": {
+                "note": "Analyst rejected the block.",
+                "message": {
+                  "tags": [],
+                  "type": "/api/3/picklists/ff599189-3eeb-4c86-acb0-a7915e85ac3b",
+                  "thread": false,
+                  "content": "<p>Shadow AI: analyst rejected the block. Closed as allowed use.</p>",
+                  "records": ""
+                }
+              },
+              "status": null,
+              "top": "1680",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "380454e6-ccf0-5bf5-8272-c401df0d3a2f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Done",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "2070",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c8be876c-aad3-584a-9a7c-86c6fd9234d3"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Set Context",
+              "targetStep": "/api/3/workflow_steps/294e6980-54fd-5e56-8d99-b625ce7ecd79",
+              "sourceStep": "/api/3/workflow_steps/200a394e-2c61-523d-a508-1e925b56062e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "93f95362-ac1b-506f-9fe0-fb29e285ed08"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Context -> Have Device IP",
+              "targetStep": "/api/3/workflow_steps/e99fffd7-5dcd-5537-b077-3b55b3092672",
+              "sourceStep": "/api/3/workflow_steps/294e6980-54fd-5e56-8d99-b625ce7ecd79",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f67e19af-e304-5ffc-84b8-7139bf2dc6ad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Device IP -> Find AI Hits",
+              "targetStep": "/api/3/workflow_steps/26bc88a4-a772-5141-84e6-e61ad94d6fba",
+              "sourceStep": "/api/3/workflow_steps/e99fffd7-5dcd-5537-b077-3b55b3092672",
+              "label": "Alert has a device IP",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2002dceb-102e-5ae2-8387-d91eb43de70d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have Device IP -> Done",
+              "targetStep": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+              "sourceStep": "/api/3/workflow_steps/e99fffd7-5dcd-5537-b077-3b55b3092672",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "96948973-7b86-546b-801f-81f7a8272aa1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find AI Hits -> Is AI Hit",
+              "targetStep": "/api/3/workflow_steps/ff46cea0-c91d-5070-b945-5fbb8aae2105",
+              "sourceStep": "/api/3/workflow_steps/26bc88a4-a772-5141-84e6-e61ad94d6fba",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "709361fc-f5dc-5c06-997b-58de397aaf0b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is AI Hit -> Have User",
+              "targetStep": "/api/3/workflow_steps/7a29ac5f-225c-5dda-9e0e-07a6c1962ec5",
+              "sourceStep": "/api/3/workflow_steps/ff46cea0-c91d-5070-b945-5fbb8aae2105",
+              "label": "The device raised an AI-service detection",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "60e560f5-c5fb-5e86-802f-78ee5ee0a040"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is AI Hit -> Not AI",
+              "targetStep": "/api/3/workflow_steps/205173fb-b038-5767-a83e-32dab5fc558e",
+              "sourceStep": "/api/3/workflow_steps/ff46cea0-c91d-5070-b945-5fbb8aae2105",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4366b525-93e9-5e36-9057-4e77138d8aeb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Not AI -> Done",
+              "targetStep": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+              "sourceStep": "/api/3/workflow_steps/205173fb-b038-5767-a83e-32dab5fc558e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a64f99cf-9a55-55af-b004-fb86217e139f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have User -> Resolve User",
+              "targetStep": "/api/3/workflow_steps/d343b1a6-a1ef-599b-9271-0f45ba0b2ed0",
+              "sourceStep": "/api/3/workflow_steps/7a29ac5f-225c-5dda-9e0e-07a6c1962ec5",
+              "label": "The alert names a user",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "95a303b1-a35e-5d05-9a54-82e64b0a7567"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Have User -> Resolve Device",
+              "targetStep": "/api/3/workflow_steps/e277f06b-5f8f-538a-833a-59e9b94e138f",
+              "sourceStep": "/api/3/workflow_steps/7a29ac5f-225c-5dda-9e0e-07a6c1962ec5",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "444f1f48-bf5d-5a73-bf61-060dcb653897"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve User -> Resolve Device",
+              "targetStep": "/api/3/workflow_steps/e277f06b-5f8f-538a-833a-59e9b94e138f",
+              "sourceStep": "/api/3/workflow_steps/d343b1a6-a1ef-599b-9271-0f45ba0b2ed0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "81576bd8-f340-59a7-b138-ab5411490aaa"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve Device -> Find Exposure",
+              "targetStep": "/api/3/workflow_steps/8168d99a-714c-538a-b013-1ab404adffca",
+              "sourceStep": "/api/3/workflow_steps/e277f06b-5f8f-538a-833a-59e9b94e138f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "83c397fc-9890-582b-88dc-6a35952bc013"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Exposure -> Exposure Confirmed",
+              "targetStep": "/api/3/workflow_steps/7ff17813-30e9-512e-a869-d2e540d65aa2",
+              "sourceStep": "/api/3/workflow_steps/8168d99a-714c-538a-b013-1ab404adffca",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "07e0503a-9d8a-5a1f-8233-2216b98c6673"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Exposure Confirmed -> Enrich Alert",
+              "targetStep": "/api/3/workflow_steps/4aef0783-e308-54f4-a77a-903df519850c",
+              "sourceStep": "/api/3/workflow_steps/7ff17813-30e9-512e-a869-d2e540d65aa2",
+              "label": "FortiDLP has an incident for this user",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "22c6fca4-88cf-5966-a05a-7bc99f03982b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Exposure Confirmed -> AI Use Only",
+              "targetStep": "/api/3/workflow_steps/51dda158-5c64-52a6-a168-132406098954",
+              "sourceStep": "/api/3/workflow_steps/7ff17813-30e9-512e-a869-d2e540d65aa2",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "115c09f1-2766-5490-a1a6-4c79df2412ad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "AI Use Only -> Done",
+              "targetStep": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+              "sourceStep": "/api/3/workflow_steps/51dda158-5c64-52a6-a168-132406098954",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a98ef8c1-8976-536b-b6aa-2f85029c9a02"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Enrich Alert -> Analyst Approval",
+              "targetStep": "/api/3/workflow_steps/9d52da11-7b5f-5f95-9f81-bc3de066e79f",
+              "sourceStep": "/api/3/workflow_steps/4aef0783-e308-54f4-a77a-903df519850c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2db848b3-dbb6-5f94-ab9b-3ebd74acf0cf"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Analyst Approval -> Block AI App",
+              "targetStep": "/api/3/workflow_steps/1717c8ba-7fb9-57a8-b9ca-d4f8b2a06565",
+              "sourceStep": "/api/3/workflow_steps/9d52da11-7b5f-5f95-9f81-bc3de066e79f",
+              "label": "Approve block",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c8651548-2810-59f3-92e5-90e998eb964e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Analyst Approval -> Allowed Use",
+              "targetStep": "/api/3/workflow_steps/380454e6-ccf0-5bf5-8272-c401df0d3a2f",
+              "sourceStep": "/api/3/workflow_steps/9d52da11-7b5f-5f95-9f81-bc3de066e79f",
+              "label": "Reject (allowed use)",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "74f2fc1b-8aaf-5869-b785-2f6b18db404f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Block AI App -> Notify User",
+              "targetStep": "/api/3/workflow_steps/eab3186e-0e5a-510a-a958-6ebd0dba4d4c",
+              "sourceStep": "/api/3/workflow_steps/1717c8ba-7fb9-57a8-b9ca-d4f8b2a06565",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ffc1a4d0-0e6e-5177-b12a-356a7ff6ff41"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify User -> Revert Note",
+              "targetStep": "/api/3/workflow_steps/3dad3173-2353-558b-9170-53bec7c7a08e",
+              "sourceStep": "/api/3/workflow_steps/eab3186e-0e5a-510a-a958-6ebd0dba4d4c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "49d671d8-1b98-56ae-966b-05c7f4ba0e38"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Revert Note -> Done",
+              "targetStep": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+              "sourceStep": "/api/3/workflow_steps/3dad3173-2353-558b-9170-53bec7c7a08e",
+              "label": "Reverted",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9529dbd4-ca8f-5612-b5e4-9ee6ba04ebad"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Allowed Use -> Done",
+              "targetStep": "/api/3/workflow_steps/c8be876c-aad3-584a-9a7c-86c6fd9234d3",
+              "sourceStep": "/api/3/workflow_steps/380454e6-ccf0-5bf5-8272-c401df0d3a2f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6c920e4e-3353-5a33-b27b-060d404914d9"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d2b6dc68-0214-5c84-aa9e-e6d25e98a750",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}

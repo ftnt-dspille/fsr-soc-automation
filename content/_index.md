@@ -31,4 +31,14 @@ end:
 > **You will need:** a SOCaaS subscription with at least one registered device,
 > a FortiCloud account that includes it, and FortiSOAR 8.0.0 or later.
 
+### Chapter 2 - Shadow AI: FortiNDR + FortiSOAR + FortiDLP (~1 hour - Hands-on)
+
+Detect staff use of generative AI services with FortiNDR Cloud, correlate it with
+FortiDLP data-exposure incidents in FortiSOAR, and block the app on one endpoint
+after an analyst approves:
+
+* Install the **FortiNDR Cloud v2** and **FortiDLP** connectors
+* Configure the FortiDLP **GenAI upload** policy, the **shadow-ai-blocked** label and the block group
+* Import the **Shadow AI** playbook and run it from a FortiNDR alert, then unblock
+
 {{% children %}}
