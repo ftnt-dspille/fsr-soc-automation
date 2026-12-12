@@ -26,6 +26,13 @@ The run then takes one of three paths:
 * **AI-service hits and a FortiDLP incident.** The playbook adds the evidence
   comment and stops at the approval prompt.
 
+The FortiDLP incident is the one the GenAI policy raises. In the FortiDLP console,
+**Incidents** lists it with the policy that created it and the device's labels.
+The list hides resolved incidents by default; turn off **Hide resolved incidents**
+under the filter icon to see older ones.
+
+![A FortiDLP incident for sensitive content sent to ChatGPT, raised by the GenAI web app policy](images/05e-dlp-incident.png?height=450px)
+
 ## 2. Approve or reject the block
 
 At the approval prompt, read the question **Block this AI app for the user?** and

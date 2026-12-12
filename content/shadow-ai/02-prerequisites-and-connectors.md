@@ -69,9 +69,13 @@ The FortiDLP connector is in Content Hub.
 | Source | **live** |
 
 4. Create the token in the FortiDLP console. Open **Admin settings**, then
-   **API tokens**, and create a token. The token's role must include the
-   permissions for the operations you run. A token with the Global Administrator
-   role covers every operation in this chapter.
+   **Operators** > **Access tokens**. Enter a name, pick a role and a duration,
+   and click **Create**. The token's role must include the permissions for the
+   operations you run. A token with the Global Administrator role covers every
+   operation in this chapter.
+
+   ![The FortiDLP Access tokens page with the create form and the existing tokens](images/02f-dlp-access-tokens.png?height=500px)
+
 5. Save, then run the health check. It reads the FortiDLP version with the token,
    and the configuration reports the check as successful.
 
